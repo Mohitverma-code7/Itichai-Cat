@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -35,55 +35,29 @@ const LineProgress = ({ value = 60, color = "#6a11cb" }) => {
 };
 
 const projects = [
-  {
-    title: "Office Project",
-    tasks: 20,
-    progress: 70,
-    icon: "briefcase-outline",
-    color: "#2575fc",
-  },
-  {
-    title: "Personal Project",
-    tasks: 30,
-    progress: 52,
-    icon: "person-outline",
-    color: "#ff6b6b",
-  },
-  {
-    title: "Fitness",
-    tasks: 15,
-    progress: 87,
-    icon: "fitness-outline",
-    color: "#2ecc71",
-  },
-  {
-    title: "Learning",
-    tasks: 25,
-    progress: 76,
-    icon: "book-outline",
-    color: "#f39c12",
-  },
-  {
-    title: "Finance",
-    tasks: 10,
-    progress: 33,
-    icon: "wallet-outline",
-    color: "#8e44ad",
-  },
-  {
-    title: "Travel",
-    tasks: 18,
-    progress: 52,
-    icon: "airplane-outline",
-    color: "#00acc1",
-  },
+  { title: "Office Project", tasks: 20, progress: 70, icon: "briefcase-outline", color: "#2575fc" },
+  { title: "Personal Project", tasks: 30, progress: 52, icon: "person-outline", color: "#ff6b6b" },
+  { title: "Fitness", tasks: 15, progress: 87, icon: "fitness-outline", color: "#2ecc71" },
+  { title: "Learning", tasks: 25, progress: 76, icon: "book-outline", color: "#f39c12" },
+  { title: "Finance", tasks: 10, progress: 33, icon: "wallet-outline", color: "#8e44ad" },
+  { title: "Travel", tasks: 18, progress: 52, icon: "airplane-outline", color: "#00acc1" },
 ];
 
 export default function Home() {
+  const [isDark, setIsDark] = useState(false);
+
+  const theme = {
+    background: isDark ? "#121212" : "#f5f5f5",
+    card: isDark ? "#1e1e1e" : "#ffffff",
+    text: isDark ? "#ffffff" : "#000000",
+    subText: isDark ? "#aaa" : "#777",
+  };
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
+      {/* HEADER */}
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Image
@@ -93,16 +67,38 @@ export default function Home() {
             style={styles.avatar}
           />
           <View>
-            <Text style={styles.hello}>Hello!</Text>
-            <Text style={styles.name}>Itachi Cat</Text>
+            <Text style={{ color: theme.subText }}>Hello!</Text>
+            <Text style={[styles.name, { color: theme.text }]}>
+              Itachi Cat
+            </Text>
           </View>
         </View>
 
-        <Ionicons name="notifications" size={24} color="black" />
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <Ionicons name="notifications" size={26} color={theme.text} style={{marginTop:2}} />
+
+          {/* 🌗 TOGGLE BUTTON */}
+          <TouchableOpacity onPress={() => setIsDark(!isDark)}>
+            <Ionicons
+              name={isDark ? "moon" : "sunny"}
+              size={20}
+              color={isDark ? "#fff" : "orange"}
+              style={{
+                backgroundColor: isDark ? "#333" : "#1d44f3",
+                borderRadius: 6,
+                padding: 4,
+              }}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={["#4648b8", "#2575fc"]} style={styles.card}>
+        {/* MAIN CARD */}
+        <LinearGradient
+          colors={isDark ? ["#232526", "#414345"] : ["#4648b8", "#2575fc"]}
+          style={styles.card}
+        >
           <View>
             <Text style={styles.cardText}>
               Your today’s task{"\n"}almost done!
@@ -124,155 +120,54 @@ export default function Home() {
           </AnimatedCircularProgress>
         </LinearGradient>
 
+        {/* SECTION */}
         <View style={styles.sectionRow}>
-          <Text style={styles.section}>In Progress</Text>
-
+          <Text style={[styles.section, { color: theme.text }]}>
+            In Progress
+          </Text>
           <View style={styles.badge}>
             <Text style={styles.badgeText}>6</Text>
           </View>
         </View>
 
+        {/* SMALL CARDS */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={[styles.smallCard, { backgroundColor: "#e3f2fd" }]}>
+          {projects.map((item, i) => (
             <View
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
+              key={i}
+              style={[
+                styles.smallCard,
+                { backgroundColor: isDark ? "#2a2a2a" : "#fff" },
+              ]}
             >
-              <Text>Office Project</Text>
-              <Ionicons name="briefcase-outline" size={18} color="#2575fc" />
-            </View>
-            <Text style={styles.cardTitle}>Grocery shopping app design</Text>
-            <LineProgress value={70} color="#2575fc" />
-          </View>
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text style={{ color: theme.text }}>{item.title}</Text>
+                <Ionicons name={item.icon} size={18} color={item.color} />
+              </View>
 
-          <View style={[styles.smallCard, { backgroundColor: "#fdecea" }]}>
-            <View
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text>Personal Project</Text>
-              <Ionicons
-                name="rocket-outline"
-                size={18}
-                color="#ff6b6b"
-                style={[{ backgroundColor: "#ffe5e5" }]}
-              />
-            </View>
-            <Text style={styles.cardTitle}>Portfolio website redesign</Text>
-            <LineProgress value={40} color="#ff6b6b" />
-          </View>
+              <Text style={[styles.cardTitle, { color: theme.text }]}>
+                {item.title} Work
+              </Text>
 
-          <View style={[styles.smallCard, { backgroundColor: "#e8f5e9" }]}>
-            <View
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text>Fitness</Text>
-              <Ionicons
-                name="fitness-outline"
-                size={18}
-                color="#2ecc71"
-                style={[{ backgroundColor: "#d4f8e8" }]}
-              />
+              <LineProgress value={item.progress} color={item.color} />
             </View>
-            <Text style={styles.cardTitle}>Daily orkout routine plan</Text>
-            <LineProgress value={55} color="#2ecc71" />
-          </View>
-
-          <View style={[styles.smallCard, { backgroundColor: "#fff3e0" }]}>
-            <View
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text>Learning</Text>
-              <Ionicons
-                name="book-outline"
-                size={18}
-                color="#f39c12"
-                style={[{ backgroundColor: "#ffe7c2" }]}
-              />
-            </View>
-            <Text style={styles.cardTitle}>Mastery of React Native </Text>
-            <LineProgress value={65} color="#f39c12" />
-          </View>
-
-          <View style={[styles.smallCard, { backgroundColor: "#ede7f6" }]}>
-            <View
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text>Finance</Text>
-              <Ionicons
-                name="wallet-outline"
-                size={18}
-                color="#8e44ad"
-                style={[{ backgroundColor: "#e6d9f5" }]}
-              />
-            </View>
-            <Text style={styles.cardTitle}>Monthly budget tracking</Text>
-            <LineProgress value={80} color="#8e44ad" />
-          </View>
-
-          <View style={[styles.smallCard, { backgroundColor: "#e0f7fa" }]}>
-            <View
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text>Travel</Text>
-              <Ionicons
-                name="airplane-outline"
-                size={18}
-                color="#00acc1"
-                style={[{ backgroundColor: "#d2f4f8" }]}
-              />
-            </View>
-            <Text style={styles.cardTitle}>Trip planning to Manali</Text>
-            <LineProgress value={30} color="#00acc1" />
-          </View>
+          ))}
         </ScrollView>
-        <View style={{ display: "flex", flexDirection: "row" }}>
-          <Text style={{ marginTop: 20, fontSize: 18, fontWeight: "600" }}>
-            Tasks Groups
-          </Text>
-          <View>
-            <Text
-              style={{
-                marginTop: 26,
-                color: "#220aff",
-                fontSize: 12,
-                backgroundColor: "#dcddf5",
-                marginLeft: 8,
-                paddingHorizontal: 4,
-                borderRadius: 5,
-              }}
-            >
-              6
-            </Text>
-          </View>
-        </View>
+
+        {/* TASK GROUPS */}
+        <Text style={{ marginTop: 20, fontSize: 18, color: theme.text }}>
+          Tasks Groups
+        </Text>
+
         {projects.map((item, i) => (
-          <View key={i} style={styles.listItem}>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-            >
+          <View
+            key={i}
+            style={[
+              styles.listItem,
+              { backgroundColor: theme.card },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <View
                 style={{
                   backgroundColor: item.color + "20",
@@ -284,8 +179,12 @@ export default function Home() {
               </View>
 
               <View>
-                <Text style={{ fontWeight: "600" }}>{item.title}</Text>
-                <Text style={{ color: "#777" }}>{item.tasks} Tasks</Text>
+                <Text style={{ fontWeight: "600", color: theme.text }}>
+                  {item.title}
+                </Text>
+                <Text style={{ color: theme.subText }}>
+                  {item.tasks} Tasks
+                </Text>
               </View>
             </View>
 
@@ -294,9 +193,9 @@ export default function Home() {
               width={5}
               fill={item.progress}
               tintColor={item.color}
-              backgroundColor="#eee"
+              backgroundColor="#555"
             >
-              {(fill) => <Text>{fill}%</Text>}
+              {(fill) => <Text style={{ color: theme.text }}>{fill}%</Text>}
             </AnimatedCircularProgress>
           </View>
         ))}
@@ -306,36 +205,19 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: "#f5f5f5",
-    marginTop: 20,
-  },
+  container: { flex: 1, padding: 20 },
 
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 20,
+    marginTop:20
   },
 
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-  },
+  avatar: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
 
-  hello: {
-    fontSize: 14,
-    color: "#777",
-  },
-
-  name: {
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+  name: { fontSize: 16, fontWeight: "bold" },
 
   card: {
     borderRadius: 20,
@@ -345,11 +227,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  cardText: {
-    color: "#fff",
-    marginBottom: 20,
-    fontSize: 16,
-  },
+  cardText: { color: "#fff", marginBottom: 20, fontSize: 16 },
 
   button: {
     backgroundColor: "#fff",
@@ -362,19 +240,12 @@ const styles = StyleSheet.create({
     color: "#3117c2",
     textAlign: "center",
     fontSize: 14,
-    fontWeight: 500,
+    fontWeight: "500",
   },
 
-  sectionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 20,
-  },
+  sectionRow: { flexDirection: "row", alignItems: "center", marginTop: 20 },
 
-  section: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
+  section: { fontSize: 18, fontWeight: "600" },
 
   badge: {
     backgroundColor: "#dcddf5",
@@ -383,10 +254,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
 
-  badgeText: {
-    fontSize: 12,
-    color: "#5235f5",
-  },
+  badgeText: { fontSize: 12, color: "#5235f5" },
 
   smallCard: {
     width: 220,
@@ -396,43 +264,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginTop: 20,
-    marginBottom: 10,
-  },
+  cardTitle: { fontSize: 16, fontWeight: "600", marginTop: 20 },
 
-  progressContainer: {
-    height: 4,
-    backgroundColor: "#ddd",
-    borderRadius: 10,
-    marginTop: 10,
-  },
-
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#6a11cb",
-    borderRadius: 10,
-  },
   listItem: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     padding: 15,
-    backgroundColor: "#fff",
     borderRadius: 15,
     marginTop: 10,
-  },
-  fab: {
-    position: "absolute",
-    bottom: 20,
-    alignSelf: "center",
-    backgroundColor: "#6a11cb",
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
   },
 });
